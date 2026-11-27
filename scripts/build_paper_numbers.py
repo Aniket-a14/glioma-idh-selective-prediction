@@ -59,6 +59,28 @@ def _positives(path: Path, cohort: str | None) -> tuple[int, int]:
     return int(frame["label"].sum()), len(frame)
 
 
+def per_condition(prefix: str, d09: dict[str, Any]) -> dict[str, str]:
+    """Oracle AURC and carried-over/refit conformal coverage for every condition.
+
+    Reviewer round 1: the T1ce analysis and the per-pattern calibration paragraph
+    quote these per condition; the complete-input values keep their older names.
+    """
+    out: dict[str, str] = {}
+    for name, cond in CONDITIONS.items():
+        oracle = d09["conditions"][cond]["M2"]["oracle_aurc"]
+        out[f"{prefix}Oracle{name}"] = _fmt(oracle, 3)
+        conformal = d09["conformal"][cond]
+        for label in ("Alphaten", "Alphatwenty"):
+            key = ALPHAS[label]
+            out[f"{prefix}Cov{label}{name}"] = _fmt(
+                conformal["carried_over"][key]["empirical_coverage"], 3
+            )
+            out[f"{prefix}RefitCov{label}{name}"] = _fmt(
+                conformal["refit"][key]["empirical_coverage"], 3
+            )
+    return out
+
+
 def build(experiments: Path) -> dict[str, str]:
     i09 = _load(experiments / RUN / "phase09_analysis.json")
     i10 = _load(experiments / RUN / "phase10_analysis.json")
@@ -180,6 +202,7 @@ def build(experiments: Path) -> dict[str, str]:
             if "aurc_mean_over_cutoffs" not in six:
                 six = m6["conditions"][cond]
             out[f"{prefix}AurcMSix{name}"] = _fmt(six["aurc_mean_over_cutoffs"], 3)
+        out |= per_condition(prefix, d09)
         for label, key in ALPHAS.items():
             carried = d09["conformal"]["full"]["carried_over"][key]
             refit = d09["conformal"]["full"]["refit"][key]

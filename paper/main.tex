@@ -20,6 +20,10 @@
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \input{generated/numbers.tex}
+% Revision markup (reviewer round 1). \rev{} prints plain text here; the highlighted
+% manuscript (main_highlighted.tex) defines \revcolor before loading this file.
+\providecommand{\revcolor}{black}
+\newcommand{\rev}[1]{{\color{\revcolor}#1}}
 
 \begin{document}
 
@@ -100,7 +104,7 @@ solankisuryansh2005@gmail.com
 \begin{abstract}
 % The word "first" is deliberately absent: it ships only after the dated novelty
 % check (D-010, PUBLICATION_PLAN 2).
-We test whether abstaining on low-confidence cases makes MRI-based glioma IDH classification more reliable, and whether conformal coverage stays near nominal, under missing sequences and cross-institutional shift. A segmentation-assisted 3D network was trained on UTSW-Glioma and evaluated on its held-out test split ($n=\numNInt$) and, once, on UCSF-PDGM ($n=\numNExt$), with temperature scaling, Monte Carlo dropout, a five-member ensemble, and split conformal prediction as abstention mechanisms, and with sequences removed at inference. Six claims and their decision rules were fixed before any external result was seen. On complete input, abstaining lowered selective risk below the always-predict risk at every coverage level on both cohorts; on UCSF-PDGM the risk at coverage 0.5 was \numExtRiskZeroFive{} against \numExtAlwaysFull{}. The advantage was lost when contrast-enhanced T1 was removed, conformal coverage could not be characterized within the pre-registered $\pm0.07$ tolerance at these sample sizes, and temperature scaling did not lower calibration error. Four of six claims were not supported in at least one cohort, and we report them as negative results.
+We test whether abstaining on low-confidence cases makes MRI-based glioma IDH classification more reliable, and whether conformal coverage stays near nominal, under missing sequences and cross-institutional shift. A segmentation-assisted 3D network was trained on UTSW-Glioma and evaluated on its held-out test split ($n=\numNInt$) and, once, on UCSF-PDGM ($n=\numNExt$), with temperature scaling, Monte Carlo dropout, a five-member ensemble, and split conformal prediction as abstention mechanisms, and with sequences removed at inference. Six claims and their decision rules were fixed before any external result was seen. On complete input, abstaining lowered selective risk below the always-predict risk at every coverage level on both cohorts; on UCSF-PDGM the risk at coverage 0.5 was \numExtRiskZeroFive{} against \numExtAlwaysFull{}. The advantage was lost when contrast-enhanced T1 was removed\rev{, as predictions shifted toward IDH-mutant; modality dropout reduced the loss, and recalibrating on the missing pattern restored coverage post hoc}. Conformal coverage could not be characterized within the pre-registered $\pm0.07$ tolerance at these sample sizes, and temperature scaling did not lower calibration error. Four of six claims were not supported in at least one cohort, and we report them as negative results.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -123,15 +127,16 @@ We ask: (RQ1) under missing sequences and cross-institutional shift, does reject
 \item A pre-registered risk--coverage and coverage-deviation analysis of five abstention mechanisms across six input conditions on an internal and an external cohort.
 \item Six falsifiable claims with fixed rules for supported, refuted, and inconclusive, written before any external result; we report which failed.
 \item A single external evaluation under a signed freeze manifest, and a multiplicity-controlled family of $\numFamilySize$ comparisons, of which $\numFamilyRejected$ are rejected.
+\item \rev{An analysis of the T1ce failure, a mechanism and modality-dropout comparison by condition, a per-pattern calibration diagnostic, and the cost of each mechanism.}
 \end{itemize}
 
 \section{Related Work}
 
 \subsection{Glioma IDH Prediction}
-Elyassirad \emph{et al.} are the closest study \cite{elyassirad2026}: they trained on UCSF data, calibrated and tested on parts of the UPenn cohort with complete sequences, and abstained at one fixed conformal operating point. We add the risk--coverage sweep, AURC, the missing-sequence axis, and calibration metrics. GMMAS uses uncertainty to filter pseudo-labels during training, never to gate an inference-time decision \cite{liu2026gmmas}. Bangalore Yogananda \emph{et al.} work on the same cohort family and attach a confidence score to each prediction but never withhold one \cite{yogananda2025}. RISEN estimates missing sequences and always predicts \cite{liang2026risen}; we zero the missing sequence and allow abstention. FoundBioNet sets a discrimination ceiling and reports no uncertainty \cite{farahani2025}. Missing-sequence robustness itself is usually obtained by modality dropout during training \cite{neverova2016}, which we use as an established recipe.
+Elyassirad \emph{et al.} are the closest study \cite{elyassirad2026}: they trained on UCSF data, calibrated and tested on parts of the UPenn cohort with complete sequences, and abstained at one fixed conformal operating point. We add the risk--coverage sweep, AURC, the missing-sequence axis, and calibration metrics. GMMAS uses uncertainty to filter pseudo-labels during training, never to gate an inference-time decision \cite{liu2026gmmas}. Bangalore Yogananda \emph{et al.} work on the same cohort family and attach a confidence score to each prediction but never withhold one \cite{yogananda2025}. RISEN estimates missing sequences and always predicts \cite{liang2026risen}; we zero the missing sequence and allow abstention. FoundBioNet sets a discrimination ceiling and reports no uncertainty \cite{farahani2025}. Missing-sequence robustness itself is usually obtained by modality dropout during training \cite{neverova2016}, which we use as an established recipe. \rev{Modality-aware networks handle missing inputs in the architecture \cite{havaei2016,dorent2019,zhang2022mmformer}; they were designed for segmentation and do not abstain.}
 
 \subsection{Selective and Conformal Prediction under Shift}
-Selective classification under covariate and label shift has been analyzed formally \cite{liang2024selective}. Temperature scaling is the standard post-hoc calibration fix \cite{guo2017}; Monte Carlo dropout and deep ensembles supply alternative uncertainty scores \cite{gal2016,lakshminarayanan2017}. For classification, the score $1-\hat p(y\mid x)$ gives the smallest average conformal sets \cite{sadinle2019}, and conformal guarantees degrade under covariate shift unless reweighted \cite{tibshirani2019,barber2023}. We use the conformal target as a fixed number to measure deviation against.
+Selective classification under covariate and label shift has been analyzed formally \cite{liang2024selective}. Temperature scaling is the standard post-hoc calibration fix \cite{guo2017}; Monte Carlo dropout and deep ensembles supply alternative uncertainty scores \cite{gal2016,lakshminarayanan2017}. For classification, the score $1-\hat p(y\mid x)$ gives the smallest average conformal sets \cite{sadinle2019}, and conformal guarantees degrade under covariate shift unless reweighted \cite{tibshirani2019,barber2023}. \rev{Shift-aware variants reweight calibration scores \cite{tibshirani2019} or update the quantile online \cite{gibbs2021}, and under shift ensembles were among the best-calibrated methods \cite{ovadia2019}.} We use the conformal target as a fixed number to measure deviation against.
 
 \subsection{Cohort Overlap and Leakage}
 BraTS 2021 contains studies from TCGA and other collections \cite{dorfner2025}, so a cross-dataset test can place one patient on both sides unless identifiers are reconciled, as done before pooling public glioma datasets in \cite{ren2025}. Slice-level splits inflated brain-MRI classification accuracy by 29\% to 55\% in one study \cite{yagis2021}. We split by patient and excluded external patients who also appear in BraTS 2021.
@@ -145,7 +150,10 @@ UTSW-Glioma \cite{reddy2026utsw} is the only development cohort. After quality c
 The four sequences were registered to T1ce, skull-stripped with HD-BET \cite{isensee2019hdbet}, bias-corrected with N4 \cite{tustison2010n4}, and resampled to about 1\,mm. Each volume was divided by its brain-voxel median and then standardized with per-modality statistics from the training split only; background stays zero. The classifier is a SegResNet \cite{myronenko2019segresnet} from MONAI \cite{cardoso2022monai} (32 filters, blocks $[1,2,2,4]$) with an auxiliary three-class segmentation head; features are pooled inside the predicted tumor and passed to a head with 64 units and dropout 0.2. Training used AdamW \cite{loshchilov2019adamw} (learning rate $3\times10^{-4}$), a class-weighted loss, early stopping on the calibration split, and modality dropout. Nothing was searched over. Five seeds (R2--R6) form the ensemble, with R2 primary; R7 (global pooling) and R8 (two-stage) are pre-specified ablations; R1 is R2 trained without modality dropout.
 
 \subsection{Missing Sequences and Mechanisms}
-Missing sequences were simulated at inference by zeroing channels, never imputed: complete input, removal of each of T1, T1ce, T2, and FLAIR, and T1ce+FLAIR only. Each mechanism ranks patients by confidence. M1 and M2 use $\max(p,1-p)$ of the raw and temperature-scaled probability ($T=\numTemperature$, fitted once on the UTSW calibration split). M3 uses the negative entropy of 30 Monte Carlo dropout passes, and M4 the negative variance of the five ensemble members. M5 is split conformal prediction with nonconformity $1-p(\text{true class})$ and quantile $\lceil(n+1)(1-\alpha)\rceil$ for $\alpha\in\{0.05,0.1,0.2\}$, carried over unchanged to every condition and cohort. M6 is R1 with raw confidence. M1, M2, and M5 rank identically because temperature scaling is monotone.
+Missing sequences were simulated at inference by zeroing channels, never imputed: complete input, removal of each of T1, T1ce, T2, and FLAIR, and T1ce+FLAIR only. Each mechanism ranks patients by confidence. M1 and M2 use $\max(p,1-p)$ of the raw and temperature-scaled probability ($T=\numTemperature$, fitted once on the UTSW calibration split). M3 uses the negative entropy of 30 Monte Carlo dropout passes, and M4 the negative variance of the five ensemble members. M5 is split conformal prediction with nonconformity $1-p(\text{true class})$ and quantile $\lceil(n+1)(1-\alpha)\rceil$ for $\alpha\in\{0.05,0.1,0.2\}$, carried over unchanged to every condition and cohort. M6 is R1 with raw confidence\rev{, so M1 against M6 isolates the effect of modality dropout}. M1, M2, and M5 rank identically because temperature scaling is monotone. \rev{As a post hoc diagnostic, not a pre-registered mechanism, the conformal quantile was also refit on the calibration split with the same sequences removed, which is per-pattern (Mondrian) calibration \cite{vovk2005}.}
+
+\rev{\emph{Computational cost.} M1, M2, M5, and M6 need one trained network and one forward pass per patient; the temperature and the quantiles are fitted once on the calibration split. M3 needs 30 passes, and M4 five trained networks and five passes. Wall-clock times were not recorded in the frozen runs.}
+
 
 \subsection{Metrics, Claims, and Statistics}
 Selective risk is evaluated at $\phi\in\{0.5,\dots,0.9\}$; AURC is the mean risk over all cutoffs. Calibration uses ECE (10 bins) and the Brier score, and AUROC uses the Hanley--McNeil interval \cite{hanley1982}; AUROC is never reported without ECE, Brier score, AURC, and coverage. Coverage deviation is empirical minus nominal set coverage, with a two-stage bootstrap interval over calibration and test patients.
@@ -201,44 +209,52 @@ UCSF-PDGM & \numExtRiskZeroFive & \numExtRiskZeroSix & \numExtRiskZeroSeven & \n
 \end{table}
 
 \subsection{Missing Sequences (RQ1, C2, C5, C6)}
-Removing T1ce had the largest effect (Table~\ref{tab:missing}, Fig.~\ref{fig:rc}). Internally, with T1ce removed, the AURC was \numIntAurcDropTonece{} against an always-predict risk of \numIntAlwaysDropTonece{}, and $D(\phi)$ was positive at every coverage level, so C2 is refuted. The increase over complete input is rejected in the family on both cohorts (internal adjusted $p=\numFamUBTwoAdj$, external $p=\numFamXBTwoAdj$). Removing FLAIR raised the external AURC by less ($p=\numFamXBFourAdj$). Curves were monotone in every external condition (C5 supported) and inconclusive internally. Externally the rejected cases had a higher error rate than average at every coverage level, but two conditions were inconclusive, so external C6 is \numStatusCSixExt. Internally, with T1ce removed, enrichment was at or below zero, so C6 is refuted there.
+Removing T1ce had the largest effect (Table~\ref{tab:mech}, Fig.~\ref{fig:rc}). Internally, with T1ce removed, the AURC was \numIntAurcDropTonece{} against an always-predict risk of \numIntAlwaysDropTonece{}, and $D(\phi)$ was positive at every coverage level, so C2 is refuted. The increase over complete input is rejected in the family on both cohorts (internal adjusted $p=\numFamUBTwoAdj$, external $p=\numFamXBTwoAdj$). Removing FLAIR raised the external AURC by less ($p=\numFamXBFourAdj$). Curves were monotone in every external condition (C5 supported) and inconclusive internally. Externally the rejected cases had a higher error rate than average at every coverage level, but two conditions were inconclusive, so external C6 is \numStatusCSixExt. Internally, with T1ce removed, enrichment was at or below zero, so C6 is refuted there.
 
-\begin{table}[t]
+\rev{\subsection{Why Does Removing T1ce Break Abstention?}
+First, the errors move in one direction. With T1ce removed the internal always-predict risk was \numIntAlwaysDropTonece{}, above the \numPrevInt{} error of calling every patient wildtype, so the model called many wildtype patients mutant. Non-enhancing tumor is associated with IDH mutation \cite{carrillo2012}, and a zeroed T1ce channel resembles a tumor without enhancement; this fits the direction of the error but was not tested. Second, the ranking failed, not only the accuracy. The oracle AURC rose from \numIntOracle{} to \numIntOracleDropTonece{}, but the confidence AURC rose to \numIntAurcDropTonece{}, near the always-predict risk, and rejected cases were no more often wrong than random ones (C6 refuted). Externally the ranking kept part of its value (AURC \numExtAurcDropTonece{} against \numExtAlwaysDropTonece{}, oracle \numExtOracleDropTonece{}). Third, the number of sequences does not explain it: T1ce and FLAIR alone gave AURCs of \numIntAurcCeFlair{} and \numExtAurcCeFlair{}, near complete input. The enhancing-tumor target of the segmentation head, which defines the pooling region, is defined on T1ce, so the tumor-aware features plausibly depend on it most.
+
+\subsection{Mechanisms and Modality Dropout by Condition}
+In Table~\ref{tab:mech}, M6, identical to M1 except for training without modality dropout, had a higher AURC than M1 in every condition on both cohorts. The gap was largest with T1ce removed (internal \numIntAurcMSixDropTonece{} against \numIntAurcMOneDropTonece{}, external \numExtAurcMSixDropTonece{} against \numExtAurcMOneDropTonece{}) and with FLAIR removed. Modality dropout therefore helps abstention under missing sequences but does not remove the T1ce failure. MC dropout tracked confidence; ensemble variance was worse on complete input and best internally without T1ce, which did not replicate externally. These contrasts are descriptive.
+
+\begin{table*}[t]
 \centering
-\caption{AURC and Always-Predict Risk by Input Condition (Missing Sequences Simulated)}
-\label{tab:missing}
+\caption{Always-Predict Risk and AURC by Mechanism and Input Condition (Missing Sequences Simulated). M1, M2, and M5 Rank Identically; M6 Is Trained Without Modality Dropout}
+\label{tab:mech}
 \footnotesize
-\begin{tabular}{lcccc}
+\newcolumntype{R}{>{\color{\revcolor}}c}%
+\begin{tabular}{lccRRRccRRR}
 \toprule
- & \multicolumn{2}{c}{UTSW test} & \multicolumn{2}{c}{UCSF-PDGM} \\
-Condition & AURC & Always & AURC & Always \\
+ & \multicolumn{5}{c}{UTSW test} & \multicolumn{5}{c}{UCSF-PDGM} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Condition & Always & M1 & M3 & M4 & M6 & Always & M1 & M3 & M4 & M6 \\
 \midrule
-Full & \numIntAurcFull & \numIntAlwaysFull & \numExtAurcFull & \numExtAlwaysFull \\
-$-$T1 & \numIntAurcDropTone & \numIntAlwaysDropTone & \numExtAurcDropTone & \numExtAlwaysDropTone \\
-$-$T1ce & \numIntAurcDropTonece & \numIntAlwaysDropTonece & \numExtAurcDropTonece & \numExtAlwaysDropTonece \\
-$-$T2 & \numIntAurcDropTtwo & \numIntAlwaysDropTtwo & \numExtAurcDropTtwo & \numExtAlwaysDropTtwo \\
-$-$FLAIR & \numIntAurcDropFlair & \numIntAlwaysDropFlair & \numExtAurcDropFlair & \numExtAlwaysDropFlair \\
-T1ce+FLAIR & \numIntAurcCeFlair & \numIntAlwaysCeFlair & \numExtAurcCeFlair & \numExtAlwaysCeFlair \\
+Full & \numIntAlwaysFull & \numIntAurcMOneFull & \numIntAurcMThreeFull & \numIntAurcMFourFull & \numIntAurcMSixFull & \numExtAlwaysFull & \numExtAurcMOneFull & \numExtAurcMThreeFull & \numExtAurcMFourFull & \numExtAurcMSixFull \\
+$-$T1 & \numIntAlwaysDropTone & \numIntAurcMOneDropTone & \numIntAurcMThreeDropTone & \numIntAurcMFourDropTone & \numIntAurcMSixDropTone & \numExtAlwaysDropTone & \numExtAurcMOneDropTone & \numExtAurcMThreeDropTone & \numExtAurcMFourDropTone & \numExtAurcMSixDropTone \\
+$-$T1ce & \numIntAlwaysDropTonece & \numIntAurcMOneDropTonece & \numIntAurcMThreeDropTonece & \numIntAurcMFourDropTonece & \numIntAurcMSixDropTonece & \numExtAlwaysDropTonece & \numExtAurcMOneDropTonece & \numExtAurcMThreeDropTonece & \numExtAurcMFourDropTonece & \numExtAurcMSixDropTonece \\
+$-$T2 & \numIntAlwaysDropTtwo & \numIntAurcMOneDropTtwo & \numIntAurcMThreeDropTtwo & \numIntAurcMFourDropTtwo & \numIntAurcMSixDropTtwo & \numExtAlwaysDropTtwo & \numExtAurcMOneDropTtwo & \numExtAurcMThreeDropTtwo & \numExtAurcMFourDropTtwo & \numExtAurcMSixDropTtwo \\
+$-$FLAIR & \numIntAlwaysDropFlair & \numIntAurcMOneDropFlair & \numIntAurcMThreeDropFlair & \numIntAurcMFourDropFlair & \numIntAurcMSixDropFlair & \numExtAlwaysDropFlair & \numExtAurcMOneDropFlair & \numExtAurcMThreeDropFlair & \numExtAurcMFourDropFlair & \numExtAurcMSixDropFlair \\
+T1ce+FLAIR & \numIntAlwaysCeFlair & \numIntAurcMOneCeFlair & \numIntAurcMThreeCeFlair & \numIntAurcMFourCeFlair & \numIntAurcMSixCeFlair & \numExtAlwaysCeFlair & \numExtAurcMOneCeFlair & \numExtAurcMThreeCeFlair & \numExtAurcMFourCeFlair & \numExtAurcMSixCeFlair \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}}
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.74\textwidth]{figures/journal_fig_rc_ucsf.pdf}
+\includegraphics[width=\columnwidth]{figures/journal_fig_rc_ucsf.pdf}
 \caption{Risk--coverage curves on UCSF-PDGM for each input condition (missing sequences simulated) and mechanisms M1 to M6. Vertical bars are 95\% intervals at the five evaluated coverage levels.}
 \label{fig:rc}
-\end{figure*}
+\end{figure}
 
 \subsection{Does Conformal Coverage Hold? (RQ2, C4)}
-Table~\ref{tab:cov} gives set coverage on complete input. At $\alpha=0.05$ the external coverage was \numExtCovAlphafive{}, inside the band; at $\alpha=0.2$ it was \numExtCovAlphatwenty{}, with \numExtEmptyAlphatwenty{} of $\numNExt$ sets empty. External half-widths exceeded $0.07$ in every condition at $\alpha=0.1$ and $0.2$, and all but one internal cell exceeded the band, so C4 is refuted: at these sample sizes the intervals cannot separate preserved from degraded coverage. The internal test split, exchangeable with the calibration split by construction, showed a shortfall of the same order (\numIntCovAlphatwenty{} against a calibration coverage of \numIntCalCovAlphatwenty{}), so much of the deviation is sampling noise. Fig.~\ref{fig:cov} shows every condition. With T1ce removed the carried-over coverage fell far below nominal, while quantiles refit on calibration data with the same missing pattern stayed near nominal. At $\alpha=0.05$ and 0.1 no set was empty and the two-label sets acted as abstentions; at $\alpha=0.2$ the quantile fell below 0.5, no set held both labels, and the empty sets account for much of the shortfall.
+Table~\ref{tab:cov} gives set coverage on complete input. At $\alpha=0.05$ the external coverage was \numExtCovAlphafive{}, inside the band; at $\alpha=0.2$ it was \numExtCovAlphatwenty{}, with \numExtEmptyAlphatwenty{} of $\numNExt$ sets empty. External half-widths exceeded $0.07$ in every condition at $\alpha=0.1$ and $0.2$, and all but one internal cell exceeded the band, so C4 is refuted: at these sample sizes the intervals cannot separate preserved from degraded coverage. The internal test split, exchangeable with the calibration split by construction, showed a shortfall of the same order (\numIntCovAlphatwenty{} against a calibration coverage of \numIntCalCovAlphatwenty{}), so much of the deviation is sampling noise. Fig.~\ref{fig:cov} shows every condition. With T1ce removed the carried-over coverage fell far below nominal, while quantiles refit on calibration data with the same missing pattern stayed near nominal\rev{: at $\alpha=0.1$, coverage went from \numIntCovAlphatenDropTonece{} to \numIntRefitCovAlphatenDropTonece{} internally and from \numExtCovAlphatenDropTonece{} to \numExtRefitCovAlphatenDropTonece{} externally, and at $\alpha=0.2$ from \numIntCovAlphatwentyDropTonece{} to \numIntRefitCovAlphatwentyDropTonece{} and from \numExtCovAlphatwentyDropTonece{} to \numExtRefitCovAlphatwentyDropTonece{}. The refit restores coverage mainly through two-label sets, that is, by abstaining more, not by ranking better}. At $\alpha=0.05$ and 0.1 no set was empty and the two-label sets acted as abstentions; at $\alpha=0.2$ the quantile fell below 0.5, no set held both labels, and the empty sets account for much of the shortfall.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.74\textwidth]{figures/journal_fig_cov_ucsf.pdf}
+\includegraphics[width=\columnwidth]{figures/journal_fig_cov_ucsf.pdf}
 \caption{Nominal against empirical conformal set coverage on UCSF-PDGM by condition, for quantiles carried over from the UTSW calibration split and refit per condition. The shaded band is the frozen $\pm0.07$ tolerance, not an interval. Missing sequences simulated.}
 \label{fig:cov}
-\end{figure*}
+\end{figure}
 
 \begin{table}[t]
 \centering
@@ -281,21 +297,25 @@ C6 & \numStatusCSixInt & \numStatusCSixExt \\
 
 \section{Discussion}
 \subsection{Where Abstention Helps and Where It Fails}
-Abstaining on the least confident cases works on complete input and fails in one place. Dropping the bottom half of cases cut the error rate to a small fraction of the always-predict rate on both cohorts. The ranking breaks when T1ce is missing: without the enhancement signal the model is less accurate and no better at knowing when it is wrong. The model trained without modality dropout (M6) degraded more sharply in the same condition, the expected benefit of modality dropout. A deployed system should treat a missing T1ce as a reason to withhold the prediction or request the sequence, not to lower a threshold. Ensemble variance ranked errors worse than confidence on complete input because it ignores how confident the members are on average: a patient whom every member misclassifies confidently has low variance and is accepted early.
+Abstaining on the least confident cases works on complete input and fails when T1ce is missing (Sections~IV-D and IV-E). Dropping the bottom half of cases cut the error rate to a small fraction of the always-predict rate on both cohorts. Ensemble variance ranked errors worse than confidence on complete input because it ignores how confident the members are on average: a patient whom every member misclassifies confidently has low variance and is accepted early.
 
 \subsection{Coverage and Calibration}
-The coverage result is about measurement precision: with 124 calibration patients a $0.07$ tolerance cannot be verified at $\alpha=0.1$ or $0.2$. The one clear coverage failure, under T1ce removal, disappeared when the quantile was computed on calibration data with the same missing pattern, which suggests calibrating per pattern; we did not pre-specify that remedy. Calibration did not degrade externally, unlike the external drop reported for other IDH models; with two cohorts and one architecture we do not claim this generalizes. The fitted temperature was near one, which explains why scaling changed little. C2, C4, and internal C6 were refuted, and no experiment was re-run or re-tuned.
+The coverage result is about measurement precision: with 124 calibration patients a $0.07$ tolerance cannot be verified at $\alpha=0.1$ or $0.2$. \rev{With 124 or 202 test patients, coverage at $\alpha=0.1$ has a binomial standard error of 0.02 to 0.03 before calibration variability, so reliable coverage statements need larger, multi-institutional calibration and test sets.} The one clear coverage failure, under T1ce removal, disappeared when the quantile was computed on calibration data with the same missing pattern, which suggests calibrating per pattern; we did not pre-specify that remedy. \rev{The missing pattern is known at inference, so a system can hold one quantile and one temperature per pattern; a single temperature fitted on complete input cannot correct errors that run in one direction. Site shift needs covariate-shift reweighting \cite{tibshirani2019} or online quantile updates \cite{gibbs2021}, which require deployment-site data and were outside the frozen protocol.} Calibration did not degrade externally, unlike the external drop reported for other IDH models; with two cohorts and one architecture we do not claim this generalizes. The fitted temperature was near one, which explains why scaling changed little. C2, C4, and internal C6 were refuted, and no experiment was re-run or re-tuned.
+
+\rev{\subsection{Clinical Reading of Abstention}
+An abstention is a referral, not a diagnosis: the case follows the usual route of tissue testing and expert review, and the output is used only for accepted cases. Coverage sets the workload: at coverage 0.5 half of the patients are referred, and on UCSF-PDGM the accepted half had an error rate of \numExtRiskZeroFive{} against \numExtAlwaysFull{}. Abstention also costs correct answers, since many rejected patients would have been classified correctly. The conformal rule abstained through two-label sets on \numExtAbstAlphaten{} of UCSF-PDGM patients at $\alpha=0.1$. Low confidence on a complete study is a case-level flag; a missing T1ce is a protocol-level flag that should trigger abstention or a request for the sequence whatever the confidence, because confidence is unreliable there. The model's role would be preoperative triage and planning, not validated prospectively. M3 and M4 cost 30 and 5 times the inference of confidence, and M4 five times the training, without a better ranking on complete input, so confidence or conformal sets are the cheaper choice.}
 
 \subsection{Limitations}
 \begin{itemize}
 \item \textbf{Simulated missingness.} Zeroing a channel reproduces the information loss but not the clinical selection mechanism (motion, intolerance, truncated protocols), which may correlate with image quality.
 \item \textbf{Sample size.} The cohorts hold $\numNIntPos$ and $\numNExtPos$ mutant patients, so intervals are wide.
-\item \textbf{Cohorts and labels.} There is one development institution and one external cohort after BraTS-overlap exclusion, which changes the label mix. UTSW labels mix two assays, with a false-negative risk for non-R132H variants.
+\item \textbf{Cohorts and labels.} There is one development institution and one external cohort after BraTS-overlap exclusion, which changes the label mix. \rev{Larger multi-institutional validation is needed; EGD (774 patients) \cite{vandervoort2021egd} is planned as a second, separately frozen evaluation.} UTSW labels mix two assays, with a false-negative risk for non-R132H variants.
+\item \rev{\textbf{Methods not compared.} No modality-aware network, multimodal training strategy, or shift-aware conformal method was evaluated; the external cohort was evaluated once under a frozen manifest, so a new method needs a new pre-registered evaluation. Modality dropout was compared with one model, and the per-pattern refit is post hoc.}
 \item \textbf{Calibration reuse and review.} The calibration split also served early stopping. Independent checks were done within the author team; no outside group audited the code or results.
 \end{itemize}
 
 \section{Conclusion}
-Abstention helped where the input was complete and stopped helping when T1ce was missing. Conformal coverage could not be characterized within the pre-registered tolerance at these sample sizes, and calibration did not degrade externally. Four of six claims were not supported in at least one cohort. Code, frozen predictions, and a regeneration script rebuild every number and figure.
+Abstention helped where the input was complete and stopped helping when T1ce was missing. Conformal coverage could not be characterized within the pre-registered tolerance at these sample sizes, and calibration did not degrade externally. Four of six claims were not supported in at least one cohort. \rev{Without T1ce, predictions shifted toward IDH-mutant; modality dropout reduced but did not remove the damage. Per-pattern calibration, modality-aware training, and larger multi-institutional cohorts are the next pre-registered tests.} Code, frozen predictions, and a regeneration script rebuild every number and figure.
 
 \begin{thebibliography}{99}
 % D-010: entries checked on 2026-11-19 against publisher, PubMed or arXiv pages;
@@ -324,9 +344,16 @@ Abstention helped where the input was complete and stopped helping when T1ce was
 \bibitem{liang2026risen} F. Liang \emph{et al.}, ``Robust deep learning for incomplete MRI sequences in glioma grading and IDH mutation status prediction: A large-scale multicenter study,'' \emph{Eur. Radiol.}, 2026, doi: 10.1007/s00330-026-12622-4.
 
 % Co-author initials not confirmed: Farahani, Hejazi, Di Ieva, Liu (MICCAI page).
+
 \bibitem{farahani2025} S. Farahani \emph{et al.}, ``FoundBioNet: A foundation-based model for IDH genotyping of glioma from multi-parametric MRI,'' in \emph{Proc. Med. Image Comput. Comput. Assist. Interv. (MICCAI)}, LNCS vol. 15966, 2025, pp. 259--270, doi: 10.1007/978-3-032-04981-0\_25.
 
 \bibitem{neverova2016} N. Neverova, C. Wolf, G. Taylor, and F. Nebout, ``ModDrop: Adaptive multi-modal gesture recognition,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 38, no. 8, pp. 1692--1706, Aug. 2016.
+
+\bibitem{havaei2016} \rev{M. Havaei, N. Guizard, N. Chapados, and Y. Bengio, ``HeMIS: Hetero-modal image segmentation,'' in \emph{Proc. Med. Image Comput. Comput. Assist. Interv. (MICCAI)}, LNCS vol. 9901, 2016, pp. 469--477.}
+
+\bibitem{dorent2019} \rev{R. Dorent, S. Joutard, M. Modat, S. Ourselin, and T. Vercauteren, ``Hetero-modal variational encoder-decoder for joint modality completion and segmentation,'' in \emph{Proc. Med. Image Comput. Comput. Assist. Interv. (MICCAI)}, LNCS vol. 11765, 2019, pp. 74--82.}
+
+\bibitem{zhang2022mmformer} \rev{Y. Zhang \emph{et al.}, ``mmFormer: Multimodal medical transformer for incomplete multimodal learning of brain tumor segmentation,'' in \emph{Proc. Med. Image Comput. Comput. Assist. Interv. (MICCAI)}, LNCS vol. 13435, 2022, pp. 107--117.}
 
 \bibitem{liang2024selective} H. Liang, L. Peng, and J. Sun, ``Selective classification under distribution shifts,'' \emph{Trans. Mach. Learn. Res.}, Oct. 2024.
 
@@ -341,6 +368,10 @@ Abstention helped where the input was complete and stopped helping when T1ce was
 \bibitem{tibshirani2019} R. J. Tibshirani, R. F. Barber, E. J. Cand\`{e}s, and A. Ramdas, ``Conformal prediction under covariate shift,'' in \emph{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 32, 2019.
 
 \bibitem{barber2023} R. F. Barber, E. J. Cand\`{e}s, A. Ramdas, and R. J. Tibshirani, ``Conformal prediction beyond exchangeability,'' \emph{Ann. Statist.}, vol. 51, no. 2, pp. 816--845, Apr. 2023.
+
+\bibitem{gibbs2021} \rev{I. Gibbs and E. J. Cand\`{e}s, ``Adaptive conformal inference under distribution shift,'' in \emph{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 34, 2021, pp. 1660--1672.}
+
+\bibitem{ovadia2019} \rev{Y. Ovadia \emph{et al.}, ``Can you trust your model's uncertainty? Evaluating predictive uncertainty under dataset shift,'' in \emph{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 32, 2019.}
 
 \bibitem{dorfner2025} F. J. Dorfner, J. B. Patel, J. Kalpathy-Cramer, E. R. Gerstner, and C. P. Bridge, ``A review of deep learning for brain tumor analysis in MRI,'' \emph{npj Precis. Oncol.}, vol. 9, Art. no. 2, Jan. 2025, doi: 10.1038/s41698-024-00789-2.
 
@@ -367,6 +398,10 @@ Abstention helped where the input was complete and stopped helping when T1ce was
 \bibitem{delong1988} E. R. DeLong, D. M. DeLong, and D. L. Clarke-Pearson, ``Comparing the areas under two or more correlated receiver operating characteristic curves: A nonparametric approach,'' \emph{Biometrics}, vol. 44, no. 3, pp. 837--845, Sep. 1988.
 
 \bibitem{benjamini1995} Y. Benjamini and Y. Hochberg, ``Controlling the false discovery rate: A practical and powerful approach to multiple testing,'' \emph{J. Roy. Statist. Soc. B}, vol. 57, no. 1, pp. 289--300, 1995.
+
+\bibitem{carrillo2012} \rev{J. A. Carrillo \emph{et al.}, ``Relationship between tumor enhancement, edema, IDH1 mutational status, MGMT promoter methylation, and survival in glioblastoma,'' \emph{Amer. J. Neuroradiol.}, vol. 33, no. 7, pp. 1349--1355, 2012, doi: 10.3174/ajnr.A2950.}
+
+\bibitem{vandervoort2021egd} \rev{S. R. van der Voort \emph{et al.}, ``The Erasmus Glioma Database (EGD): Structural MRI scans, WHO 2016 subtypes, and segmentations of 774 patients with glioma,'' \emph{Data Brief}, vol. 37, Art. no. 107191, Aug. 2021, doi: 10.1016/j.dib.2021.107191.}
 
 \end{thebibliography}
 
