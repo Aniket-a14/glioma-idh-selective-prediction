@@ -1,0 +1,9 @@
+% Highlighted manuscript for the reviewer response. Text added or rewritten in the
+% revision (\rev{} in main.tex) is set in an invisible marker color, RGB (2,0,0),
+% and make_highlighted.py paints a yellow background under every glyph in it.
+% Build from paper/:
+%   tectonic -X compile main_highlighted.tex
+%   python make_highlighted.py main_highlighted.pdf main_highlighted.pdf
+\def\revcolor{revmark}
+\AtBeginDocument{\definecolor{revmark}{RGB}{2,0,0}}
+\input{main.tex}
