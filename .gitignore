@@ -59,3 +59,10 @@ dist/
 # its installed skills (analyze-memory-snapshot, profile-model, find-skills).
 .claude/settings.json
 .claude/settings.local.json
+
+# Manuscripts stay on the author's machine (Research Lead, 2026-12-04).
+# paper/generated/ and paper/figures/ are build inputs and stay tracked.
+/main.tex
+/paper/*.tex
+/paper/*.pdf
+/reviewer_revision/
